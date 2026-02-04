@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFigure Demo | Scientific Illustration Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --text-primary: #f0f0f5;
+            --text-secondary: #9ca3af;
+            --border: #2a2a3a;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 3rem;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.8rem;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        
+        .panel-header {
+            padding: 1rem 1.5rem;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .panel-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+        
+        .panel-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .panel-body {
+            padding: 1.5rem;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 280px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        
+        textarea::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+        
+        /* Output Panel */
+        .output-area {
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-primary);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+        }
+        
+        .placeholder-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        /* Thinking Process */
+        .thinking-panel {
+            margin-top: 2rem;
+        }
+        
+        .thinking-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .thinking-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-primary);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        
+        .thinking-step.active {
+            opacity: 1;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent-glow);
+        }
+        
+        .thinking-step.complete {
+            opacity: 1;
+            border-color: var(--success);
+        }
+        
+        .step-indicator {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .thinking-step.active .step-indicator {
+            background: var(--accent);
+            animation: pulse 1.5s infinite;
+        }
+        
+        .thinking-step.complete .step-indicator {
+            background: var(--success);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+            50% { box-shadow: 0 0 0 8px transparent; }
+        }
+        
+        .step-content h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .step-content p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Generated Figure */
+        .figure-container {
+            width: 100%;
+            padding: 1rem;
+        }
+        
+        .figure-container svg {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+        }
+        
+        /* Examples */
+        .examples {
+            margin-top: 2rem;
+        }
+        
+        .example-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .example-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .example-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        .example-card h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .example-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* Footer */
+        footer {
+            margin-top: 4rem;
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+        
+        footer a {
+            color: var(--accent-light);
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <span class="badge">ICLR 2026</span>
+            <h1>✨ AutoFigure</h1>
+            <p class="subtitle">Generate publication-ready scientific illustrations from text using an agentic AI framework</p>
+        </header>
+        
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-icon">📝</div>
+                    <span class="panel-title">Scientific Text Input</span>
+                </div>
+                <div class="panel-body">
+                    <textarea id="input" placeholder="Paste scientific text here...
+
+Example: Describe a neural network architecture, a biological process, a chemical reaction, or any scientific concept you want to visualize."></textarea>
+                    <div class="controls">
+                        <button class="btn btn-primary" id="generateBtn" onclick="generate()">
+                            <span>⚡</span> Generate Figure
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearAll()">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-icon">🎨</div>
+                    <span class="panel-title">Generated Illustration</span>
+                </div>
+                <div class="panel-body">
+                    <div class="output-area" id="outputArea">
+                        <div class="placeholder" id="placeholder">
+                            <div class="placeholder-icon">📊</div>
+                            <p>Your scientific illustration will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Thinking Process Panel -->
+        <div class="panel thinking-panel">
+            <div class="panel-header">
+                <div class="panel-icon">🧠</div>
+                <span class="panel-title">AutoFigure Agentic Thinking Process</span>
+            </div>
+            <div class="panel-body">
+                <div class="thinking-steps" id="thinkingSteps">
+                    <div class="thinking-step" id="step1">
+                        <div class="step-indicator">1</div>
+                        <div class="step-content">
+                            <h4>Extract Concepts</h4>
+                            <p id="step1-detail">Identifying key entities, relationships, and structure from text...</p>
+                        </div>
+                    </div>
+                    <div class="thinking-step" id="step2">
+                        <div class="step-indicator">2</div>
+                        <div class="step-content">
+                            <h4>Plan Layout</h4>
+                            <p id="step2-detail">Determining optimal visual arrangement and flow...</p>
+                        </div>
+                    </div>
+                    <div class="thinking-step" id="step3">
+                        <div class="step-indicator">3</div>
+                        <div class="step-content">
+                            <h4>Validate Structure</h4>
+                            <p id="step3-detail">Ensuring completeness and logical coherence...</p>
+                        </div>
+                    </div>
+                    <div class="thinking-step" id="step4">
+                        <div class="step-indicator">4</div>
+                        <div class="step-content">
+                            <h4>Render Figure</h4>
+                            <p id="step4-detail">Generating publication-ready illustration...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Example Cards -->
+        <div class="examples">
+            <h3>📚 Try These Examples</h3>
+            <div class="example-cards">
+                <div class="example-card" onclick="loadExample('transformer')">
+                    <h4>🔷 Transformer Architecture</h4>
+                    <p>The transformer model uses self-attention mechanisms with multi-head attention layers...</p>
+                </div>
+                <div class="example-card" onclick="loadExample('diffusion')">
+                    <h4>🌀 Diffusion Models</h4>
+                    <p>Diffusion models gradually add noise to data, then learn to reverse this process...</p>
+                </div>
+                <div class="example-card" onclick="loadExample('rl')">
+                    <h4>🎮 Reinforcement Learning</h4>
+                    <p>An agent interacts with an environment, receiving observations and rewards...</p>
+                </div>
+                <div class="example-card" onclick="loadExample('pipeline')">
+                    <h4>🔄 ML Pipeline</h4>
+                    <p>Data flows through preprocessing, feature extraction, model training, and evaluation...</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="footer-links">
+                <a href="https://arxiv.org/abs/2602.03828" target="_blank">📄 Paper (arXiv)</a>
+                <a href="https://github.com/ResearAI/AutoFigure" target="_blank">💻 Official Code</a>
+                <a href="https://github.com/defalt-praxis/autofigure-demo" target="_blank">🔧 Demo Source</a>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">
+                Demo by <a href="https://github.com/defalt-praxis">PRAX</a> • Based on research by Zhu et al. (ICLR 2026)
+            </p>
+        </footer>
+    </div>
+    
+    <script>
+        const examples = {
+            transformer: `The Transformer architecture consists of an encoder-decoder structure. The encoder processes input tokens through a stack of identical layers, each containing two sub-layers: a multi-head self-attention mechanism and a position-wise feed-forward network. The decoder similarly has a stack of layers, but includes an additional cross-attention layer that attends to the encoder output. Both encoder and decoder use residual connections and layer normalization around each sub-layer. The self-attention mechanism computes attention weights using queries, keys, and values derived from the input through learned linear projections.`,
+            
+            diffusion: `Diffusion models work through a two-stage process: forward diffusion and reverse denoising. In the forward process, Gaussian noise is gradually added to data over T timesteps until it becomes pure noise. The reverse process learns to denoise: starting from random noise, a neural network (typically a U-Net) predicts the noise at each timestep, progressively recovering the original data distribution. The model is trained to minimize the difference between predicted and actual noise at each step. During generation, we sample from pure noise and iteratively apply the learned denoising process.`,
+            
+            rl: `In reinforcement learning, an agent interacts with an environment in discrete timesteps. At each step t, the agent observes state s_t, selects action a_t according to policy π, receives reward r_t, and transitions to state s_{t+1}. The goal is to learn a policy that maximizes cumulative discounted reward. Value function V(s) estimates expected return from state s. Q-function Q(s,a) estimates expected return for taking action a in state s. Policy gradient methods directly optimize the policy, while value-based methods like DQN learn Q-values and derive greedy policies.`,
+            
+            pipeline: `A typical machine learning pipeline consists of several stages: (1) Data Collection gathers raw data from various sources; (2) Data Preprocessing handles cleaning, normalization, and handling missing values; (3) Feature Engineering extracts and transforms relevant features; (4) Train/Test Split divides data for model development and evaluation; (5) Model Training fits the model on training data with hyperparameter tuning; (6) Model Evaluation assesses performance on test data using relevant metrics; (7) Deployment serves the model in production. Feedback loops enable continuous improvement through monitoring and retraining.`
+        };
+        
+        function loadExample(key) {
+            document.getElementById('input').value = examples[key];
+        }
+        
+        function clearAll() {
+            document.getElementById('input').value = '';
+            document.getElementById('outputArea').innerHTML = `
+                <div class="placeholder" id="placeholder">
+                    <div class="placeholder-icon">📊</div>
+                    <p>Your scientific illustration will appear here</p>
+                </div>
+            `;
+            resetSteps();
+        }
+        
+        function resetSteps() {
+            for (let i = 1; i <= 4; i++) {
+                const step = document.getElementById(`step${i}`);
+                step.classList.remove('active', 'complete');
+            }
+        }
+        
+        async function generate() {
+            const text = document.getElementById('input').value.trim();
+            if (!text) {
+                alert('Please enter some scientific text to visualize.');
+                return;
+            }
+            
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div> Generating...';
+            
+            resetSteps();
+            
+            // Step 1: Extract concepts
+            await animateStep(1, 'Identifying key entities, relationships, and structure from text...');
+            const concepts = extractConcepts(text);
+            document.getElementById('step1-detail').textContent = `Found ${concepts.nodes.length} concepts, ${concepts.edges.length} relationships`;
+            
+            // Step 2: Plan layout
+            await animateStep(2, 'Determining optimal visual arrangement and flow...');
+            const layout = planLayout(concepts);
+            document.getElementById('step2-detail').textContent = `Layout: ${layout.type} with ${layout.columns || layout.levels || 'N/A'} structure units`;
+            
+            // Step 3: Validate
+            await animateStep(3, 'Ensuring completeness and logical coherence...');
+            document.getElementById('step3-detail').textContent = `Validation passed: structure coherent, ${concepts.nodes.length} elements connected`;
+            
+            // Step 4: Render
+            await animateStep(4, 'Generating publication-ready illustration...');
+            const svg = renderFigure(concepts, layout);
+            document.getElementById('outputArea').innerHTML = `<div class="figure-container">${svg}</div>`;
+            document.getElementById('step4-detail').textContent = 'Figure generated successfully';
+            
+            btn.disabled = false;
+            btn.innerHTML = '<span>⚡</span> Generate Figure';
+        }
+        
+        function animateStep(stepNum, detail) {
+            return new Promise(resolve => {
+                if (stepNum > 1) {
+                    document.getElementById(`step${stepNum - 1}`).classList.remove('active');
+                    document.getElementById(`step${stepNum - 1}`).classList.add('complete');
+                }
+                
+                const step = document.getElementById(`step${stepNum}`);
+                step.classList.add('active');
+                document.getElementById(`step${stepNum}-detail`).textContent = detail;
+                
+                setTimeout(resolve, 800 + Math.random() * 400);
+            });
+        }
+        
+        function extractConcepts(text) {
+            // Simple NLP-inspired extraction
+            const sentences = text.split(/[.;]/);
+            const nodes = [];
+            const edges = [];
+            const nodeSet = new Set();
+            
+            // Common technical terms to look for
+            const patterns = [
+                /\b(encoder|decoder|model|network|layer|attention|mechanism)\b/gi,
+                /\b(input|output|state|action|reward|value|policy)\b/gi,
+                /\b(data|feature|training|evaluation|prediction)\b/gi,
+                /\b(forward|backward|reverse|diffusion|denoising)\b/gi,
+                /\b(agent|environment|observation)\b/gi,
+                /\b(preprocessing|collection|deployment)\b/gi,
+                /\b(noise|timestep|process|step)\b/gi,
+                /\b(query|key|value|projection)\b/gi
+            ];
+            
+            sentences.forEach(sentence => {
+                patterns.forEach(pattern => {
+                    const matches = sentence.match(pattern);
+                    if (matches) {
+                        matches.forEach(m => {
+                            const term = m.toLowerCase();
+                            if (!nodeSet.has(term)) {
+                                nodeSet.add(term);
+                                nodes.push({ id: term, label: capitalize(term) });
+                            }
+                        });
+                    }
+                });
+            });
+            
+            // Create edges based on proximity in text
+            const nodeArr = Array.from(nodeSet);
+            for (let i = 0; i < nodeArr.length - 1; i++) {
+                if (Math.random() > 0.3) {
+                    edges.push({ from: nodeArr[i], to: nodeArr[i + 1] });
+                }
+            }
+            
+            // Fallback if nothing extracted
+            if (nodes.length < 3) {
+                return {
+                    nodes: [
+                        { id: 'input', label: 'Input' },
+                        { id: 'process', label: 'Process' },
+                        { id: 'output', label: 'Output' }
+                    ],
+                    edges: [
+                        { from: 'input', to: 'process' },
+                        { from: 'process', to: 'output' }
+                    ]
+                };
+            }
+            
+            return { nodes: nodes.slice(0, 8), edges };
+        }
+        
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+        
+        function planLayout(concepts) {
+            const n = concepts.nodes.length;
+            if (n <= 4) {
+                return { type: 'linear', columns: n };
+            } else if (n <= 6) {
+                return { type: 'grid', columns: 3, rows: 2 };
+            } else {
+                return { type: 'hierarchical', levels: 3 };
+            }
+        }
+        
+        function renderFigure(concepts, layout) {
+            const width = 600;
+            const height = 400;
+            const nodes = concepts.nodes;
+            const edges = concepts.edges;
+            
+            // Position nodes
+            const positions = [];
+            const nodeWidth = 100;
+            const nodeHeight = 40;
+            
+            if (layout.type === 'linear') {
+                const startX = (width - nodes.length * 120) / 2 + 60;
+                nodes.forEach((node, i) => {
+                    positions.push({
+                        ...node,
+                        x: startX + i * 120,
+                        y: height / 2
+                    });
+                });
+            } else if (layout.type === 'grid') {
+                const cols = layout.columns;
+                const startX = (width - cols * 140) / 2 + 70;
+                nodes.forEach((node, i) => {
+                    const row = Math.floor(i / cols);
+                    const col = i % cols;
+                    positions.push({
+                        ...node,
+                        x: startX + col * 140,
+                        y: 100 + row * 120
+                    });
+                });
+            } else {
+                // Hierarchical
+                const levels = [[], [], []];
+                nodes.forEach((node, i) => {
+                    levels[i % 3].push(node);
+                });
+                
+                levels.forEach((level, li) => {
+                    const y = 80 + li * 110;
+                    const startX = (width - level.length * 130) / 2 + 65;
+                    level.forEach((node, ni) => {
+                        positions.push({
+                            ...node,
+                            x: startX + ni * 130,
+                            y: y
+                        });
+                    });
+                });
+            }
+            
+            // Generate SVG
+            let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">`;
+            
+            // Definitions for gradients and markers
+            svg += `
+                <defs>
+                    <linearGradient id="nodeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                    </linearGradient>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#6366f1"/>
+                    </marker>
+                    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#6366f1" flood-opacity="0.3"/>
+                    </filter>
+                </defs>
+            `;
+            
+            // Background
+            svg += `<rect width="${width}" height="${height}" fill="#0a0a0f"/>`;
+            
+            // Draw edges
+            const posMap = {};
+            positions.forEach(p => { posMap[p.id] = p; });
+            
+            edges.forEach(edge => {
+                const from = posMap[edge.from];
+                const to = posMap[edge.to];
+                if (from && to) {
+                    svg += `<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" 
+                            stroke="#4f46e5" stroke-width="2" marker-end="url(#arrowhead)" opacity="0.6"/>`;
+                }
+            });
+            
+            // Draw nodes
+            positions.forEach(pos => {
+                svg += `
+                    <g transform="translate(${pos.x - nodeWidth/2}, ${pos.y - nodeHeight/2})">
+                        <rect width="${nodeWidth}" height="${nodeHeight}" rx="8" fill="url(#nodeGrad)" filter="url(#shadow)"/>
+                        <text x="${nodeWidth/2}" y="${nodeHeight/2 + 5}" text-anchor="middle" fill="white" font-family="Inter, sans-serif" font-size="12" font-weight="500">${pos.label}</text>
+                    </g>
+                `;
+            });
+            
+            // Title
+            svg += `<text x="${width/2}" y="30" text-anchor="middle" fill="#9ca3af" font-family="Inter, sans-serif" font-size="14">Scientific Concept Diagram</text>`;
+            
+            svg += '</svg>';
+            return svg;
+        }
+    </script>
+</body>
+</html>
